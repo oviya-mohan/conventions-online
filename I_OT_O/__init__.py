@@ -54,50 +54,54 @@ class Subsession(BaseSubsession):
 #creating_session function creates a matrix of stimuli to be used in
 #all rounds from colors defined in colors
 def creating_session(subsession: Subsession):
-    session = subsession.session
-    #all 21 possible combinations of the 7 colors
-    combinations = [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3],
-    [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5],
-    [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+    if subsession.round_number == 1:
+        session = subsession.session
+        #all 21 possible combinations of the 7 colors
+        combinations = [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3],
+        [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5],
+        [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
 
-    #all 10 possible combinations of 5 colors, exclusing tan(2) and dark blue(3)
-    # combinations = [ [1, 4], [1, 5], [1, 6], [1, 7], [4, 5],
-    # [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+        #all 10 possible combinations of 5 colors, exclusing tan(2) and dark blue(3)
+        # combinations = [ [1, 4], [1, 5], [1, 6], [1, 7], [4, 5],
+        # [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
 
-    #creates a matrix of matrices with randomized order of the above
-    #combinations for all rounds in the session (defined by num_rounds)
-    #each set of 21/10 rounds has all possible combinations
-    global matrices
-    matrices = []
-    for i in range(0, int(Constants.num_rounds/21)):
-    # for i in range(0, int(Constants.num_rounds/10)):
-        np.random.shuffle(combinations)
-        for j in range(0, len(combinations)):
-            matrices.append(combinations[j])
+        #creates a matrix of matrices with randomized order of the above
+        #combinations for all rounds in the session (defined by num_rounds)
+        #each set of 21/10 rounds has all possible combinations
+        matrices = []
+        for i in range(0, int(Constants.num_rounds/21)):
+        # for i in range(0, int(Constants.num_rounds/10)):
+            np.random.shuffle(combinations)
+            for j in range(0, len(combinations)):
+                matrices.append(list(combinations[j]))
 
-    #for participant 1 - randomizing postion of two colored stimuli
-    global color_1_list_1, color_2_list_1
-    color_1_list_1, color_2_list_1 =[], []
-    for i in range(0, Constants.num_rounds):
-        color_1 = randint(0,1)
-        if color_1 == 0:
-            color_2 = 1
-        else:
-            color_2 = 0
-        color_1_list_1.append(color_1)
-        color_2_list_1.append(color_2)
+        #for participant 1 - randomizing postion of two colored stimuli
+        color_1_list_1, color_2_list_1 = [], []
+        for i in range(0, Constants.num_rounds):
+            color_1 = randint(0, 1)
+            if color_1 == 0:
+                color_2 = 1
+            else:
+                color_2 = 0
+            color_1_list_1.append(color_1)
+            color_2_list_1.append(color_2)
 
-    #for participant 2 - randomizing postion of two colored stimuli
-    global color_1_list_2, color_2_list_2
-    color_1_list_2, color_2_list_2 =[], []
-    for i in range(0, Constants.num_rounds):
-        color_1 = randint(0,1)
-        if color_1 == 0:
-            color_2 = 1
-        else:
-            color_2 = 0
-        color_1_list_2.append(color_1)
-        color_2_list_2.append(color_2)
+        #for participant 2 - randomizing postion of two colored stimuli
+        color_1_list_2, color_2_list_2 = [], []
+        for i in range(0, Constants.num_rounds):
+            color_1 = randint(0, 1)
+            if color_1 == 0:
+                color_2 = 1
+            else:
+                color_2 = 0
+            color_1_list_2.append(color_1)
+            color_2_list_2.append(color_2)
+
+        session.vars['matrices'] = matrices
+        session.vars['color_1_list_1'] = color_1_list_1
+        session.vars['color_2_list_1'] = color_2_list_1
+        session.vars['color_1_list_2'] = color_1_list_2
+        session.vars['color_2_list_2'] = color_2_list_2
 
 ################################################################################
 #DEFINING GROUPS AND PLAYERS
@@ -132,6 +136,8 @@ class Player(BasePlayer):
 def set_payoffs(group):
     p1 = group.get_player_by_id(1)
     p2 = group.get_player_by_id(2)
+    color_1_list_1 = group.session.vars['color_1_list_1']
+    color_1_list_2 = group.session.vars['color_1_list_2']
 
     #for when colors are presented in the same orientation for both players
     #set payoff to 10 when both reposnses are the same
@@ -234,6 +240,11 @@ class Make_Choice(Page):
     #position randomization of color is taken care of in creating_session
     @staticmethod
     def vars_for_template(player):
+        matrices = player.session.vars['matrices']
+        color_1_list_1 = player.session.vars['color_1_list_1']
+        color_2_list_1 = player.session.vars['color_2_list_1']
+        color_1_list_2 = player.session.vars['color_1_list_2']
+        color_2_list_2 = player.session.vars['color_2_list_2']
         if player.id_in_group == 1:
             return dict(
                 stimuli_1 = 'images/{}.png'.format(matrices[player.round_number-1]
@@ -258,6 +269,11 @@ class Show_Choice(Page):
     #black.png is used to "cover" the stimuli that was not chosen
     @staticmethod
     def vars_for_template(player):
+        matrices = player.session.vars['matrices']
+        color_1_list_1 = player.session.vars['color_1_list_1']
+        color_2_list_1 = player.session.vars['color_2_list_1']
+        color_1_list_2 = player.session.vars['color_1_list_2']
+        color_2_list_2 = player.session.vars['color_2_list_2']
         if player.id_in_group == 1:
             if player.response == 1:
                 return dict(
@@ -456,6 +472,11 @@ def custom_export(players):
     for p in players:
         participant = p.participant
         session = p.session
+        matrices = session.vars['matrices']
+        color_1_list_1 = session.vars['color_1_list_1']
+        color_2_list_1 = session.vars['color_2_list_1']
+        color_1_list_2 = session.vars['color_1_list_2']
+        color_2_list_2 = session.vars['color_2_list_2']
         if p.id_in_group == 1 :
             left_stimuli = (matrices[p.round_number-1]
             [color_1_list_1[p.round_number-1]])
