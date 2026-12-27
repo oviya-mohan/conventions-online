@@ -40,6 +40,8 @@ class GroupWaitPage(WaitPage):
         condition = group.session.config.get('asymmetric_condition', 'with_inst_no_player')
         if condition == 'no_inst_no_player':
             types = ['no_player', 'no_inst']
+        elif condition == 'with_inst_no_inst':
+            types = ['with_inst', 'no_inst']
         else:
             types = ['no_player', 'with_inst']
         random.shuffle(types)

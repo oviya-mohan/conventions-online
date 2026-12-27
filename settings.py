@@ -24,6 +24,13 @@ SESSION_CONFIGS = [
         num_demo_participants=2, #0 for using rooms
         asymmetric_condition='no_inst_no_player',
     ),
+    dict(
+        name='I_OT_O_asymmetric_inst_no_inst',
+        display_name="Collective Cognition Lab (Asymmetric: Inst vs No Inst)",
+        app_sequence=['consent', 'I_OT_O'],
+        num_demo_participants=2, #0 for using rooms
+        asymmetric_condition='with_inst_no_inst',
+    ),
 ]
 
 # if you set a property in SESSION_CONFIG_DEFAULTS, it will be inherited by all configs
